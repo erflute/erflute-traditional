@@ -1,7 +1,9 @@
 package org.dbflute.erflute.editor.model.diagram_contents.element.node.table;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.dbflute.erflute.core.DisplayMessages;
 import org.dbflute.erflute.db.DBManagerFactory;
@@ -198,6 +200,14 @@ public class ERTable extends TableView implements TablePropertiesHolder, ColumnH
     }
 
     public static boolean isRecursive(TableView source, TableView target) {
+        return isRecursive(source, target, new HashSet<TableView>());
+    }
+
+    private static boolean isRecursive(TableView source, TableView target, Set<TableView> visited) {
+        if (!visited.add(source)) {
+            return false;
+        }
+
         for (final Relationship relation : source.getIncomingRelationshipList()) {
             final TableView temp = relation.getSourceTableView();
             if (temp.equals(source)) {
@@ -208,7 +218,7 @@ public class ERTable extends TableView implements TablePropertiesHolder, ColumnH
                 return true;
             }
 
-            if (isRecursive(temp, target)) {
+            if (isRecursive(temp, target, visited)) {
                 return true;
             }
         }
